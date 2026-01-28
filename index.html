@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn 听写检查</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #F6F1E4;
+            color: #333;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* 波纹背景效果 */
+        .ripple-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 195, 229, 0.15) 0%, rgba(139, 195, 229, 0) 70%);
+            transform: scale(0);
+            animation: ripple-animation 6s infinite;
+            opacity: 0;
+        }
+        
+        @keyframes ripple-animation {
+            0% {
+                transform: scale(0);
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* 容器样式 */
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, rgba(139, 195, 229, 0.08) 0%, rgba(64, 155, 216, 0.08) 100%);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(139, 195, 229, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #409BD8;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #409BD8;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            opacity: 0.9;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(139, 195, 229, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* 老师功能区 */
+        .teacher-section {
+            margin-bottom: 40px;
+        }
+        
+        .teacher-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .btn-teacher {
+            background-color: #E6642A;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+        }
+        
+        .btn-teacher:hover {
+            background-color: #d3541f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 100, 42, 0.3);
+        }
+        
+        /* 学生链接区域 */
+        .student-link-container {
+            margin-top: 30px;
+        }
+        
+        .student-link-box {
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #8BC3E5;
+        }
+        
+        .student-link-title {
+            font-size: 1.2rem;
+            color: #409BD8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .student-link-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #409BD8;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #333;
+            background-color: white;
+            margin-bottom: 15px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .student-link-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .btn-copy-link {
+            background-color: #409BD8;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+        }
+        
+        .btn-copy-link:hover {
+            background-color: #3281b9;
+            transform: translateY(-2px);
+        }
+        
+        /* 导入区域 */
+        .import-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #409BD8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #E6642A;
+        }
+        
+        .import-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .import-option {
+            background-color: rgba(139, 195, 229, 0.1);
+            border: 2px dashed #8BC3E5;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .import-option:hover {
+            background-color: rgba(139, 195, 229, 0.2);
+            border-color: #409BD8;
+            transform: translateY(-5px);
+        }
+        
+        .import-icon {
+            font-size: 2.5rem;
+            color: #409BD8;
+            margin-bottom: 15px;
+        }
+        
+        .import-text {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .import-note {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .import-status {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .import-status-title {
+            font-size: 1.1rem;
+            color: #409BD8;
+            margin-bottom: 5px;
+        }
+        
+        .import-status-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #409BD8;
+        }
+        
+        /* 听写区域 */
+        .dictation-section {
+            margin-bottom: 40px;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .progress-info {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .progress-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .progress-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .progress-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #409BD8;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(139, 195, 229, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #409BD8;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        
+        /* 单词显示区域 */
+        .word-display {
+            background: linear-gradient(135deg, rgba(139, 195, 229, 0.1) 0%, rgba(64, 155, 216, 0.1) 100%);
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .word-display::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 195, 229, 0.3) 0%, rgba(139, 195, 229, 0) 70%);
+            top: -100px;
+            right: -100px;
+            animation: pulse 8s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.3; }
+            100% { transform: scale(1.2); opacity: 0.1; }
+        }
+        
+        .current-word {
+            font-size: 3.5rem;
+            font-weight: 300;
+            color: #0201D2;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        
+        .hint {
+            color: #E6642A;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(230, 100, 42, 0.1);
+            color: #E6642A;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 输入区域 */
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #409BD8;
+            font-weight: 500;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #8BC3E5;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            color: #333;
+            background-color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #409BD8;
+            box-shadow: 0 0 0 3px rgba(64, 155, 216, 0.2);
+        }
+        
+        /* 按钮区域 */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .btn-primary {
+            background-color: #409BD8;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3281b9;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(64, 155, 216, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #8BC3E5;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #72aed4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 195, 229, 0.3);
+        }
+        
+        .btn-accent {
+            background-color: #E6642A;
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #d3541f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 100, 42, 0.3);
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 反馈区域 */
+        .feedback {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .correct {
+            background-color: rgba(139, 195, 229, 0.2);
+            color: #409BD8;
+            border: 1px solid #8BC3E5;
+        }
+        
+        .incorrect {
+            background-color: rgba(230, 100, 42, 0.1);
+            color: #E6642A;
+            border: 1px solid #E6642A;
+        }
+        
+        /* 结果区域 */
+        .result-container {
+            display: none;
+            margin-top: 40px;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .result-title {
+            font-size: 2.2rem;
+            color: #409BD8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(139, 195, 229, 0.15);
+            border: 1px solid rgba(139, 195, 229, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .total-words .stat-value {
+            color: #409BD8;
+        }
+        
+        .correct-words .stat-value {
+            color: #8BC3E5;
+        }
+        
+        .incorrect-words .stat-value {
+            color: #E6642A;
+        }
+        
+        .accuracy .stat-value {
+            color: #0201D2;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: #666;
+        }
+        
+        .result-details {
+            margin-top: 40px;
+        }
+        
+        .result-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        /* 单词列表 */
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .word-item {
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .word-correct {
+            background-color: rgba(139, 195, 229, 0.15);
+            border-left: 5px solid #409BD8;
+        }
+        
+        .word-incorrect {
+            background-color: rgba(230, 100, 42, 0.1);
+            border-left: 5px solid #E6642A;
+        }
+        
+        .word-skipped {
+            background-color: rgba(102, 102, 102, 0.1);
+            border-left: 5px solid #666;
+        }
+        
+        .word-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .word-meaning {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .word-status {
+            font-size: 0.9rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            align-self: flex-start;
+        }
+        
+        .status-correct {
+            background-color: rgba(64, 155, 216, 0.2);
+            color: #409BD8;
+        }
+        
+        .status-incorrect {
+            background-color: rgba(230, 100, 42, 0.2);
+            color: #E6642A;
+        }
+        
+        .status-skipped {
+            background-color: rgba(102, 102, 102, 0.2);
+            color: #666;
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(139, 195, 229, 0.3);
+            color: #8BC3E5;
+            font-size: 0.9rem;
+        }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalAppear 0.3s ease;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            color: #E6642A;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #E6642A;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            color: #333;
+            background-color: rgba(230, 100, 42, 0.05);
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: #d3541f;
+            box-shadow: 0 0 0 3px rgba(230, 100, 42, 0.2);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        /* 学生模式样式 */
+        .student-mode .import-section,
+        .student-mode .teacher-section {
+            display: none;
+        }
+        
+        .student-mode .header {
+            background: linear-gradient(135deg, rgba(230, 100, 42, 0.08) 0%, rgba(230, 100, 42, 0.08) 100%);
+            border: 1px solid rgba(230, 100, 42, 0.6);
+        }
+        
+        .student-mode .title {
+            color: #E6642A;
+        }
+        
+        .student-mode .subtitle {
+            color: #E6642A;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px 15px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+            
+            .current-word {
+                font-size: 2.8rem;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .teacher-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                padding: 30px 20px;
+            }
+            
+            .student-link-actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 25px 15px;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+            }
+            
+            .current-word {
+                font-size: 2.2rem;
+            }
+            
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 波纹背景 -->
+    <div class="ripple-container" id="ripple-container"></div>
+    
+    <!-- 口令输入模态框 -->
+    <div class="modal-overlay" id="password-modal">
+        <div class="modal-content">
+            <h2 class="modal-title"><i class="fas fa-lock"></i> 今日口令</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">请输入老师提供的今日口令以开始听写练习</p>
+            <input type="password" id="password-input" class="modal-input" placeholder="请输入今日口令">
+            <div class="modal-buttons">
+                <button id="password-submit" class="btn btn-accent">
+                    <i class="fas fa-check"></i> 确认
+                </button>
+                <button id="password-cancel" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> 取消
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container" id="main-container">
+        <!-- 标题区域 -->
+        <header class="header">
+            <h1 class="title">Reborn 听写检查</h1>
+            <p class="subtitle">天天进步，每日新生</p>
+        </header>
+        
+        <!-- 老师功能区 -->
+        <section class="teacher-section card" id="teacher-section">
+            <h2 class="section-title"><i class="fas fa-chalkboard-teacher"></i> 老师功能区</h2>
+            <p style="margin-bottom: 20px; color: #666;">作为老师，您可以导入词汇、设置今日口令，并生成学生练习链接。</p>
+            
+            <div class="teacher-buttons">
+                <button id="set-password-btn" class="btn-teacher">
+                    <i class="fas fa-key"></i> 设置今日口令
+                </button>
+                <button id="generate-student-link" class="btn-teacher">
+                    <i class="fas fa-user-graduate"></i> 生成学生练习链接
+                </button>
+            </div>
+            
+            <!-- 学生链接显示区域 -->
+            <div class="student-link-container" id="student-link-container">
+                <div class="student-link-box">
+                    <h3 class="student-link-title"><i class="fas fa-link"></i> 学生练习链接</h3>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.95rem;">将此链接发送给学生，学生打开后即可开始练习：</p>
+                    <input type="text" id="student-link-input" class="student-link-input" readonly placeholder="点击上方'生成学生练习链接'按钮后，这里会显示链接">
+                    <div class="student-link-actions">
+                        <button id="copy-link-btn" class="btn-copy-link">
+                            <i class="fas fa-copy"></i> 复制链接
+                        </button>
+                        <button id="refresh-link-btn" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> 重新生成
+                        </button>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                        <p><i class="fas fa-info-circle"></i> 提示：学生打开链接后，如果设置了口令，需要输入正确的今日口令才能开始练习。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 导入区域 -->
+        <section class="import-section card">
+            <h2 class="section-title"><i class="fas fa-file-import"></i> 导入词汇</h2>
+            <p style="margin-bottom: 20px; color: #666;">导入您的词汇文件，系统将自动提取英文单词/短语并打乱播放。支持 TXT、Word 和 Excel 格式。</p>
+            
+            <div class="import-options">
+                <div class="import-option" onclick="document.getElementById('txt-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="import-text">TXT 文件</div>
+                    <div class="import-note">每行一个单词/短语</div>
+                    <input type="file" id="txt-file" class="file-input" accept=".txt" onchange="handleFileImport(event, 'txt')">
+                </div>
+                
+                <div class="import-option" onclick="document.getElementById('word-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-word"></i></div>
+                    <div class="import-text">Word 文件</div>
+                    <div class="import-note">.doc 或 .docx</div>
+                    <input type="file" id="word-file" class="file-input" accept=".doc,.docx" onchange="handleFileImport(event, 'word')">
+                </div>
+                
+                <div class="import-option" onclick="document.getElementById('excel-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-excel"></i></div>
+                    <div class="import-text">Excel 文件</div>
+                    <div class="import-note">.xls 或 .xlsx</div>
+                    <input type="file" id="excel-file" class="file-input" accept=".xls,.xlsx" onchange="handleFileImport(event, 'excel')">
+                </div>
+            </div>
+            
+            <div id="import-status" style="display: none;">
+                <div class="import-status">
+                    <div class="import-status-title">已导入词汇</div>
+                    <div class="import-status-count" id="word-count">0</div>
+                    <div style="font-size: 0.9rem; color: #666; margin-top: 5px;">个单词/短语</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 听写区域 -->
+        <section class="dictation-section card">
+            <h2 class="section-title"><i class="fas fa-pencil-alt"></i> 听写练习</h2>
+            
+            <div class="progress-container">
+                <div class="progress-header">
+                    <div class="progress-info">
+                        <div class="progress-info-item">
+                            <span class="progress-label">当前进度</span>
+                            <span class="progress-value" id="current-count">0/0</span>
+                        </div>
+                        <div class="progress-info-item">
+                            <span class="progress-label">正确数量</span>
+                            <span class="progress-value" id="correct-count">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="word-display">
+                <div class="timer" id="timer">
+                    <i class="fas fa-clock"></i> <span id="timer-value">20</span>秒
+                </div>
+                <div class="current-word" id="current-word-display">准备开始听写</div>
+                <div class="hint" id="hint-text">导入词汇后点击"开始听写"</div>
+            </div>
+            
+            <div class="input-section">
+                <label class="input-label" for="answer-input">请输入您听到的单词/短语:</label>
+                <input type="text" id="answer-input" class="answer-input" placeholder="输入单词/短语后按Enter键提交" disabled>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="buttons">
+                <button id="start-btn" class="btn btn-primary">
+                    <i class="fas fa-play-circle"></i> 开始听写
+                </button>
+                <button id="repeat-btn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-redo"></i> 重复单词
+                </button>
+                <button id="submit-btn" class="btn btn-accent" disabled>
+                    <i class="fas fa-check-circle"></i> 提交答案
+                </button>
+            </div>
+        </section>
+        
+        <!-- 结果区域 -->
+        <div class="result-container card" id="result-container">
+            <h2 class="result-title">听写完成!</h2>
+            
+            <div class="result-stats">
+                <div class="stat-box total-words">
+                    <div class="stat-value" id="total-words">0</div>
+                    <div class="stat-label">总单词数</div>
+                </div>
+                
+                <div class="stat-box correct-words">
+                    <div class="stat-value" id="correct-words">0</div>
+                    <div class="stat-label">正确数量</div>
+                </div>
+                
+                <div class="stat-box incorrect-words">
+                    <div class="stat-value" id="incorrect-words">0</div>
+                    <div class="stat-label">错误数量</div>
+                </div>
+                
+                <div class="stat-box accuracy">
+                    <div class="stat-value" id="accuracy-rate">0%</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+            </div>
+            
+            <div class="result-details">
+                <h3 class="section-title"><i class="fas fa-list"></i> 详细结果</h3>
+                <div class="word-list" id="word-list">
+                    <!-- 单词结果将在这里显示 -->
+                </div>
+            </div>
+            
+            <div class="result-buttons">
+                <button id="restart-btn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> 重新开始
+                </button>
+                <button id="export-btn" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> 导出结果 (Excel)
+                </button>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>Reborn 听写检查 &copy; 2023 | 天天进步，每日新生</p>
+        </footer>
+    </div>
+
+    <!-- 处理Excel文件的库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        // 应用状态
+        const state = {
+            words: [],           // 所有单词/短语对象 [{english: "", meaning: ""}, ...]
+            currentIndex: 0,     // 当前单词索引
+            correctAnswers: 0,   // 正确数量
+            isActive: false,     // 是否正在进行听写
+            currentWord: null,   // 当前单词对象
+            results: [],         // 结果记录
+            timer: null,         // 计时器
+            timeLeft: 20,        // 剩余时间（改为20秒）
+            skippedWords: 0,     // 跳过/未拼写数量
+            importedWordsCount: 0, // 导入的单词数量
+            selectedWords: [],   // 为学生选择的单词
+            isStudentMode: false,// 是否是学生模式
+            todayPassword: "",   // 今日口令
+            passwordSet: false,  // 是否设置了口令
+            studentLink: ""      // 学生练习链接
+        };
+        
+        // DOM元素
+        const elements = {
+            startBtn: document.getElementById('start-btn'),
+            repeatBtn: document.getElementById('repeat-btn'),
+            submitBtn: document.getElementById('submit-btn'),
+            answerInput: document.getElementById('answer-input'),
+            currentWordDisplay: document.getElementById('current-word-display'),
+            hintText: document.getElementById('hint-text'),
+            feedback: document.getElementById('feedback'),
+            currentCount: document.getElementById('current-count'),
+            correctCount: document.getElementById('correct-count'),
+            progressFill: document.getElementById('progress-fill'),
+            resultContainer: document.getElementById('result-container'),
+            totalWords: document.getElementById('total-words'),
+            correctWords: document.getElementById('correct-words'),
+            incorrectWords: document.getElementById('incorrect-words'),
+            accuracyRate: document.getElementById('accuracy-rate'),
+            wordList: document.getElementById('word-list'),
+            restartBtn: document.getElementById('restart-btn'),
+            exportBtn: document.getElementById('export-btn'),
+            timerValue: document.getElementById('timer-value'),
+            importStatus: document.getElementById('import-status'),
+            wordCount: document.getElementById('word-count'),
+            setPasswordBtn: document.getElementById('set-password-btn'),
+            generateStudentLinkBtn: document.getElementById('generate-student-link'),
+            passwordModal: document.getElementById('password-modal'),
+            passwordInput: document.getElementById('password-input'),
+            passwordSubmit: document.getElementById('password-submit'),
+            passwordCancel: document.getElementById('password-cancel'),
+            mainContainer: document.getElementById('main-container'),
+            teacherSection: document.getElementById('teacher-section'),
+            studentLinkContainer: document.getElementById('student-link-container'),
+            studentLinkInput: document.getElementById('student-link-input'),
+            copyLinkBtn: document.getElementById('copy-link-btn'),
+            refreshLinkBtn: document.getElementById('refresh-link-btn')
+        };
+        
+        // 检查URL参数，判断是否是学生模式
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const isStudent = urlParams.get('student') === 'true';
+            const password = urlParams.get('password');
+            
+            if (isStudent) {
+                // 学生模式
+                state.isStudentMode = true;
+                document.body.classList.add('student-mode');
+                
+                // 尝试从URL获取单词数据
+                const wordsData = urlParams.get('words');
+                if (wordsData) {
+                    try {
+                        state.selectedWords = JSON.parse(decodeURIComponent(wordsData));
+                        state.words = state.selectedWords;
+                        state.importedWordsCount = state.words.length;
+                        
+                        // 更新UI
+                        elements.hintText.textContent = `已加载 ${state.words.length} 个单词/短语，点击"开始听写"按钮`;
+                        elements.startBtn.disabled = false;
+                    } catch (e) {
+                        console.error('解析单词数据失败:', e);
+                        elements.hintText.textContent = "加载单词失败，请联系老师";
+                    }
+                }
+                
+                // 检查是否需要密码
+                if (password) {
+                    // 需要验证密码
+                    state.todayPassword = localStorage.getItem('todayPassword') || "";
+                    if (state.todayPassword) {
+                        // 有设置密码，需要验证
+                        if (password !== state.todayPassword) {
+                            showPasswordModal();
+                        } else {
+                            // 密码正确，可以继续
+                            startStudentMode();
+                        }
+                    } else {
+                        // 没有设置密码，直接进入学生模式
+                        startStudentMode();
+                    }
+                } else {
+                    // 不需要密码，直接进入学生模式
+                    startStudentMode();
+                }
+            } else {
+                // 老师模式
+                state.isStudentMode = false;
+                elements.hintText.textContent = "请先导入词汇文件";
+            }
+        }
+        
+        // 开始学生模式
+        function startStudentMode() {
+            // 隐藏老师功能区和导入区域
+            if (elements.teacherSection) {
+                elements.teacherSection.style.display = 'none';
+            }
+            
+            // 更新提示
+            elements.hintText.textContent = `已加载 ${state.words.length} 个单词/短语，点击"开始听写"按钮`;
+            
+            // 如果已有单词，启用开始按钮
+            if (state.words.length > 0) {
+                elements.startBtn.disabled = false;
+            }
+        }
+        
+        // 显示口令输入模态框
+        function showPasswordModal() {
+            elements.passwordModal.style.display = 'flex';
+            elements.passwordInput.focus();
+        }
+        
+        // 隐藏口令输入模态框
+        function hidePasswordModal() {
+            elements.passwordModal.style.display = 'none';
+            elements.passwordInput.value = '';
+        }
+        
+        // 初始化
+        function init() {
+            // 创建波纹背景
+            createRipples();
+            
+            // 检查URL参数
+            checkUrlParams();
+            
+            // 事件监听器
+            elements.startBtn.addEventListener('click', startExercise);
+            elements.repeatBtn.addEventListener('click', repeatWord);
+            elements.submitBtn.addEventListener('click', submitAnswer);
+            elements.answerInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitAnswer();
+                }
+            });
+            elements.restartBtn.addEventListener('click', restartExercise);
+            elements.exportBtn.addEventListener('click', exportResults);
+            
+            // 老师功能按钮
+            elements.setPasswordBtn.addEventListener('click', setPassword);
+            elements.generateStudentLinkBtn.addEventListener('click', generateStudentLink);
+            
+            // 链接操作按钮
+            elements.copyLinkBtn.addEventListener('click', copyStudentLink);
+            elements.refreshLinkBtn.addEventListener('click', generateStudentLink);
+            
+            // 口令模态框按钮
+            elements.passwordSubmit.addEventListener('click', verifyPassword);
+            elements.passwordCancel.addEventListener('click', hidePasswordModal);
+            
+            // 按Enter键提交口令
+            elements.passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyPassword();
+                }
+            });
+            
+            // 如果没有在学生模式，显示正常提示
+            if (!state.isStudentMode) {
+                elements.hintText.textContent = "请先导入词汇文件";
+            }
+        }
+        
+        // 创建波纹背景效果
+        function createRipples() {
+            const container = document.getElementById('ripple-container');
+            const colors = ['rgba(139, 195, 229, 0.15)', 'rgba(64, 155, 216, 0.1)', 'rgba(230, 100, 42, 0.05)', 'rgba(2, 1, 210, 0.05)'];
+            
+            // 创建多个波纹
+            for (let i = 0; i < 5; i++) {
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                
+                // 随机位置和大小
+                const size = Math.random() * 300 + 100;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const delay = Math.random() * 5;
+                
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${left}%`;
+                ripple.style.top = `${top}%`;
+                ripple.style.background = `radial-gradient(circle, ${color} 0%, rgba(139, 195, 229, 0) 70%)`;
+                ripple.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(ripple);
+            }
+        }
+        
+        // 从文本中提取英文单词/短语（每行一个）
+        function extractWordsAndMeanings(text) {
+            const lines = text.split('\n');
+            const words = [];
+            
+            for (const line of lines) {
+                // 移除行首尾空格
+                const trimmedLine = line.trim();
+                
+                // 如果为空行，跳过
+                if (!trimmedLine) continue;
+                
+                // 提取英文部分（允许空格、连字符、撇号等）
+                // 每行就是一个完整的单词或短语
+                const englishMatch = trimmedLine.match(/^[a-zA-Z\s\-\',\.\(\)]+$/);
+                
+                if (englishMatch) {
+                    // 如果整行都是英文，直接使用
+                    words.push({
+                        english: trimmedLine,
+                        meaning: ""
+                    });
+                } else {
+                    // 如果不是纯英文，尝试提取英文部分
+                    // 匹配英文单词和短语（允许常见标点）
+                    const englishRegex = /([a-zA-Z][a-zA-Z\s\-\',\.\(\)]*)/;
+                    const match = trimmedLine.match(englishRegex);
+                    
+                    if (match) {
+                        const english = match[0].trim();
+                        if (english.length > 0) {
+                            words.push({
+                                english: english,
+                                meaning: ""
+                            });
+                        }
+                    }
+                }
+            }
+            
+            return words;
+        }
+        
+        // 处理文件导入
+        function handleFileImport(event, fileType) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const content = e.target.result;
+                let words = [];
+                
+                try {
+                    switch(fileType) {
+                        case 'txt':
+                            // 对于TXT文件，每行一个单词/短语
+                            words = extractWordsAndMeanings(content);
+                            break;
+                            
+                        case 'word':
+                            // Word文件也按文本处理
+                            words = extractWordsAndMeanings(content);
+                            break;
+                            
+                        case 'excel':
+                            // 使用SheetJS库解析Excel文件
+                            const workbook = XLSX.read(content, {type: 'binary'});
+                            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                            const data = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+                            
+                            // 将Excel数据转换为文本行
+                            const excelText = data
+                                .map(row => Array.isArray(row) ? row.join(' ') : String(row))
+                                .join('\n');
+                            
+                            words = extractWordsAndMeanings(excelText);
+                            break;
+                    }
+                    
+                    // 过滤空值
+                    state.words = words.filter(item => item.english && item.english.trim() !== '');
+                    state.importedWordsCount = state.words.length;
+                    
+                    if (state.words.length === 0) {
+                        showFeedback('未找到英文单词/短语，请检查文件内容', 'error');
+                        return;
+                    }
+                    
+                    // 显示导入状态
+                    elements.importStatus.style.display = 'block';
+                    elements.wordCount.textContent = state.words.length;
+                    
+                    // 显示成功消息
+                    showFeedback(`成功导入 ${state.words.length} 个单词/短语`, 'success');
+                    
+                    // 更新提示
+                    elements.hintText.textContent = `已导入 ${state.words.length} 个单词/短语，点击"开始听写"按钮`;
+                    
+                } catch (error) {
+                    console.error('文件解析错误:', error);
+                    showFeedback('文件解析失败，请检查文件格式', 'error');
+                }
+            };
+            
+            // 根据文件类型读取
+            if (fileType === 'excel') {
+                reader.readAsBinaryString(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+        
+        // 开始练习
+        function startExercise() {
+            if (state.words.length === 0) {
+                showFeedback('请先导入词汇', 'error');
+                return;
+            }
+            
+            // 重置状态
+            state.isActive = true;
+            state.currentIndex = 0;
+            state.correctAnswers = 0;
+            state.results = [];
+            state.skippedWords = 0;
+            
+            // 确定要使用的单词数量
+            let wordsToUse = [...state.words];
+            
+            // 如果是学生模式，使用已加载的单词
+            // 如果是老师模式，如果超过30个单词，随机选择30个
+            if (!state.isStudentMode && wordsToUse.length > 30) {
+                // 如果超过30个单词，随机选择30个
+                wordsToUse = shuffleArray(wordsToUse).slice(0, 30);
+                state.selectedWords = wordsToUse; // 保存为学生准备的单词
+            } else {
+                state.selectedWords = wordsToUse;
+            }
+            
+            // 打乱单词顺序
+            state.words = shuffleArray(wordsToUse);
+            
+            // 启用控件
+            elements.repeatBtn.disabled = false;
+            elements.submitBtn.disabled = false;
+            elements.answerInput.disabled = false;
+            elements.answerInput.focus();
+            
+            // 禁用开始按钮
+            elements.startBtn.disabled = true;
+            elements.startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 听写进行中';
+            
+            // 隐藏结果
+            elements.resultContainer.style.display = 'none';
+            
+            // 开始第一个单词
+            nextWord();
+        }
+        
+        // 打乱数组
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        // 获取下一个单词
+        function nextWord() {
+            // 清除之前的计时器
+            clearInterval(state.timer);
+            
+            if (state.currentIndex >= state.words.length) {
+                endExercise();
+                return;
+            }
+            
+            // 获取当前单词对象
+            state.currentWord = state.words[state.currentIndex];
+            state.currentIndex++;
+            
+            // 重置计时器
+            state.timeLeft = 20; // 改为20秒
+            elements.timerValue.textContent = state.timeLeft;
+            
+            // 开始倒计时
+            startTimer();
+            
+            // 更新显示
+            elements.currentWordDisplay.textContent = "???";
+            elements.hintText.textContent = `单词/短语 ${state.currentIndex}/${state.words.length}`;
+            elements.answerInput.value = "";
+            elements.feedback.style.display = 'none';
+            
+            // 朗读单词/短语（只读英文部分）- 修复点
+            speakWord(state.currentWord.english);
+            
+            // 更新进度
+            updateProgress();
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            clearInterval(state.timer);
+            
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                elements.timerValue.textContent = state.timeLeft;
+                
+                if (state.timeLeft <= 0) {
+                    // 时间到，自动跳过
+                    clearInterval(state.timer);
+                    
+                    // 记录跳过
+                    state.results.push({
+                        word: state.currentWord.english,
+                        meaning: state.currentWord.meaning,
+                        userAnswer: "",
+                        isCorrect: false,
+                        skipped: true
+                    });
+                    
+                    state.skippedWords++;
+                    
+                    // 显示反馈
+                    showFeedback(`时间到！正确答案: ${state.currentWord.english}`, 'timeout');
+                    
+                    // 延迟显示下一个单词
+                    setTimeout(() => {
+                        if (state.currentIndex <= state.words.length) {
+                            nextWord();
+                        } else {
+                            endExercise();
+                        }
+                    }, 1500);
+                }
+            }, 1000);
+        }
+        
+        // 朗读单词/短语 - 确保朗读完整单词/短语
+        function speakWord(word) {
+            if (!window.speechSynthesis) {
+                alert("您的浏览器不支持语音合成功能，请使用Chrome或Edge浏览器");
+                return;
+            }
+            
+            // 停止任何正在进行的语音
+            window.speechSynthesis.cancel();
+            
+            // 确保word是字符串
+            if (typeof word !== 'string') {
+                console.error('speakWord: word不是字符串:', word);
+                return;
+            }
+            
+            // 检查单词是否包含空格（短语）
+            const isPhrase = word.includes(' ');
+            
+            // 创建语音
+            const utterance = new SpeechSynthesisUtterance();
+            utterance.text = word;
+            utterance.lang = 'en-US';
+            
+            // 根据是否是短语调整语速
+            utterance.rate = isPhrase ? 0.7 : 0.8; // 短语读慢一点
+            
+            // 使用英语语音
+            const voices = speechSynthesis.getVoices();
+            const englishVoice = voices.find(v => v.lang.startsWith('en-'));
+            if (englishVoice) {
+                utterance.voice = englishVoice;
+            }
+            
+            // 调试信息
+            console.log('朗读:', word, '长度:', word.length, '是否短语:', isPhrase);
+            
+            // 开始朗读
+            speechSynthesis.speak(utterance);
+        }
+        
+        // 重复单词
+        function repeatWord() {
+            if (state.isActive && state.currentWord) {
+                speakWord(state.currentWord.english);
+                
+                // 重置计时器
+                clearInterval(state.timer);
+                state.timeLeft = 20; // 改为20秒
+                elements.timerValue.textContent = state.timeLeft;
+                startTimer();
+            }
+        }
+        
+        // 提交答案
+        function submitAnswer() {
+            if (!state.isActive) return;
+            
+            clearInterval(state.timer);
+            
+            const userAnswer = elements.answerInput.value.trim().toLowerCase();
+            const correctAnswer = state.currentWord.english.toLowerCase();
+            
+            // 更宽松的匹配：忽略多余的空格和大小写
+            const normalizedUserAnswer = userAnswer.replace(/\s+/g, ' ').trim();
+            const normalizedCorrectAnswer = correctAnswer.replace(/\s+/g, ' ').trim();
+            
+            const isCorrect = normalizedUserAnswer === normalizedCorrectAnswer;
+            
+            // 保存结果
+            state.results.push({
+                word: state.currentWord.english,
+                meaning: state.currentWord.meaning,
+                userAnswer: userAnswer,
+                isCorrect: isCorrect,
+                skipped: false
+            });
+            
+            // 更新正确计数
+            if (isCorrect) {
+                state.correctAnswers++;
+            }
+            
+            // 显示反馈
+            showFeedback(isCorrect, state.currentWord.english);
+            
+            // 更新进度
+            updateProgress();
+            
+            // 延迟显示下一个单词
+            setTimeout(() => {
+                if (state.currentIndex <= state.words.length) {
+                    nextWord();
+                } else {
+                    endExercise();
+                }
+            }, 1500);
+        }
+        
+        // 显示反馈
+        function showFeedback(isCorrect, correctWord) {
+            elements.feedback.style.display = 'block';
+            
+            if (isCorrect === 'success' || isCorrect === 'error' || isCorrect === 'timeout') {
+                // 这是消息反馈，不是答案反馈
+                elements.feedback.textContent = correctWord;
+                elements.currentWordDisplay.textContent = "准备开始";
+                
+                if (isCorrect === 'success') {
+                    elements.feedback.className = "feedback correct";
+                } else if (isCorrect === 'error') {
+                    elements.feedback.className = "feedback incorrect";
+                } else if (isCorrect === 'timeout') {
+                    elements.feedback.className = "feedback incorrect";
+                    elements.currentWordDisplay.textContent = correctWord;
+                }
+                return;
+            }
+            
+            elements.currentWordDisplay.textContent = correctWord;
+            
+            if (isCorrect) {
+                elements.feedback.textContent = `正确！您拼写对了 "${correctWord}"`;
+                elements.feedback.className = "feedback correct";
+            } else {
+                elements.feedback.textContent = `不正确。正确答案是 "${correctWord}"`;
+                elements.feedback.className = "feedback incorrect";
+            }
+        }
+        
+        // 更新进度显示
+        function updateProgress() {
+            elements.currentCount.textContent = `${state.currentIndex}/${state.words.length}`;
+            elements.correctCount.textContent = state.correctAnswers;
+            
+            const progressPercent = (state.currentIndex / state.words.length) * 100;
+            elements.progressFill.style.width = `${progressPercent}%`;
+        }
+        
+        // 结束练习
+        function endExercise() {
+            state.isActive = false;
+            clearInterval(state.timer);
+            
+            // 禁用控件
+            elements.repeatBtn.disabled = true;
+            elements.submitBtn.disabled = true;
+            elements.answerInput.disabled = true;
+            
+            // 启用开始按钮
+            elements.startBtn.disabled = false;
+            elements.startBtn.innerHTML = '<i class="fas fa-play-circle"></i> 重新开始';
+            
+            // 显示结果
+            showResults();
+        }
+        
+        // 显示结果
+        function showResults() {
+            const total = state.words.length;
+            const correct = state.correctAnswers;
+            const incorrect = state.results.filter(r => !r.isCorrect && !r.skipped).length;
+            const skipped = state.skippedWords;
+            const accuracy = total > 0 ? (correct / total) * 100 : 0;
+            
+            // 更新统计
+            elements.totalWords.textContent = total;
+            elements.correctWords.textContent = correct;
+            elements.incorrectWords.textContent = incorrect;
+            elements.accuracyRate.textContent = `${accuracy.toFixed(2)}%`;
+            
+            // 显示单词列表
+            elements.wordList.innerHTML = "";
+            state.results.forEach((result, index) => {
+                const wordItem = document.createElement('div');
+                
+                let statusClass = '';
+                let statusText = '';
+                let statusLabel = '';
+                
+                if (result.skipped) {
+                    statusClass = 'word-skipped';
+                    statusText = 'status-skipped';
+                    statusLabel = '超时未答';
+                } else if (result.isCorrect) {
+                    statusClass = 'word-correct';
+                    statusText = 'status-correct';
+                    statusLabel = '正确';
+                } else {
+                    statusClass = 'word-incorrect';
+                    statusText = 'status-incorrect';
+                    statusLabel = '错误';
+                }
+                
+                wordItem.className = `word-item ${statusClass}`;
+                
+                let htmlContent = `
+                    <div class="word-text">${index + 1}. ${result.word}</div>
+                    <div>您的答案: ${result.userAnswer || "(未输入)"}</div>
+                `;
+                
+                // 如果有中文含义，显示在结果中
+                if (result.meaning) {
+                    htmlContent += `<div class="word-meaning">含义: ${result.meaning}</div>`;
+                }
+                
+                htmlContent += `<div class="word-status ${statusText}">${statusLabel}</div>`;
+                
+                wordItem.innerHTML = htmlContent;
+                elements.wordList.appendChild(wordItem);
+            });
+            
+            // 显示结果容器
+            elements.resultContainer.style.display = 'block';
+            
+            // 滚动到结果区域
+            elements.resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 重新开始
+        function restartExercise() {
+            // 重置状态
+            state.currentIndex = 0;
+            state.correctAnswers = 0;
+            state.isActive = false;
+            state.currentWord = null;
+            state.results = [];
+            clearInterval(state.timer);
+            state.timeLeft = 20; // 改为20秒
+            state.skippedWords = 0;
+            
+            // 重置UI
+            elements.currentWordDisplay.textContent = "准备开始听写";
+            elements.hintText.textContent = `已导入 ${state.words.length} 个单词/短语，点击"开始听写"按钮`;
+            elements.answerInput.value = "";
+            elements.feedback.style.display = 'none';
+            elements.resultContainer.style.display = 'none';
+            elements.startBtn.disabled = false;
+            elements.startBtn.innerHTML = '<i class="fas fa-play-circle"></i> 开始听写';
+            elements.repeatBtn.disabled = true;
+            elements.submitBtn.disabled = true;
+            elements.answerInput.disabled = false;
+            elements.timerValue.textContent = "20";
+            
+            // 更新进度
+            updateProgress();
+            
+            // 滚动到顶部
+            document.body.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 导出结果
+        function exportResults() {
+            if (state.results.length === 0) {
+                showFeedback('没有可导出的结果', 'error');
+                return;
+            }
+            
+            try {
+                // 创建数据
+                const data = [
+                    ['序号', '英文单词/短语', '中文含义', '您的答案', '状态', '是否正确'],
+                    ...state.results.map((result, index) => [
+                        index + 1,
+                        result.word,
+                        result.meaning || "",
+                        result.userAnswer || "(未输入)",
+                        result.skipped ? "超时未答" : (result.isCorrect ? "正确" : "错误"),
+                        result.skipped ? "超时" : (result.isCorrect ? "是" : "否")
+                    ]),
+                    [],
+                    ['统计', '数值'],
+                    ['总单词数', state.words.length],
+                    ['正确数量', state.correctAnswers],
+                    ['错误数量', state.results.filter(r => !r.isCorrect && !r.skipped).length],
+                    ['未拼写数量', state.skippedWords],
+                    ['正确率', `${(state.correctAnswers / state.words.length * 100).toFixed(2)}%`]
+                ];
+                
+                // 创建工作表
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                
+                // 设置列宽
+                const colWidths = [
+                    {wch: 8},   // 序号
+                    {wch: 30},  // 英文单词/短语
+                    {wch: 25},  // 中文含义
+                    {wch: 25},  // 您的答案
+                    {wch: 12},  // 状态
+                    {wch: 10}   // 是否正确
+                ];
+                ws['!cols'] = colWidths;
+                
+                // 创建工作簿
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "听写结果");
+                
+                // 生成文件名
+                const date = new Date();
+                const fileName = `听写结果_${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}_${date.getHours().toString().padStart(2, '0')}${date.getMinutes().toString().padStart(2, '0')}.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showFeedback('结果已导出为Excel文件', 'success');
+            } catch (error) {
+                console.error('导出失败:', error);
+                showFeedback('导出失败，请重试', 'error');
+            }
+        }
+        
+        // 设置今日口令
+        function setPassword() {
+            const password = prompt("请输入今日口令（学生需要此口令才能访问练习页面）：", "");
+            if (password !== null && password.trim() !== "") {
+                state.todayPassword = password.trim();
+                localStorage.setItem('todayPassword', state.todayPassword);
+                state.passwordSet = true;
+                showFeedback('今日口令已设置！', 'success');
+            }
+        }
+        
+        // 生成学生练习链接
+        function generateStudentLink() {
+            if (state.selectedWords.length === 0) {
+                showFeedback('请先导入词汇并开始一次听写练习以选择单词', 'error');
+                return;
+            }
+            
+            // 创建学生链接
+            const currentUrl = window.location.origin + window.location.pathname;
+            
+            // 准备URL参数
+            const params = new URLSearchParams();
+            params.append('student', 'true');
+            
+            // 如果设置了口令，添加到参数
+            if (state.passwordSet && state.todayPassword) {
+                params.append('password', state.todayPassword);
+            }
+            
+            // 添加单词数据（编码为JSON）
+            const wordsJson = JSON.stringify(state.selectedWords);
+            params.append('words', encodeURIComponent(wordsJson));
+            
+            state.studentLink = `${currentUrl}?${params.toString()}`;
+            
+            // 显示学生链接
+            elements.studentLinkInput.value = state.studentLink;
+            
+            // 滚动到学生链接区域
+            elements.studentLinkContainer.scrollIntoView({ behavior: 'smooth' });
+            
+            showFeedback('学生练习链接已生成！复制下面的链接发送给学生', 'success');
+        }
+        
+        // 复制学生链接
+        function copyStudentLink() {
+            if (!state.studentLink) {
+                showFeedback('请先生成学生练习链接', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(state.studentLink).then(() => {
+                showFeedback('学生练习链接已复制到剪贴板！', 'success');
+                
+                // 临时更改复制按钮文字
+                const originalText = elements.copyLinkBtn.innerHTML;
+                elements.copyLinkBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                elements.copyLinkBtn.style.backgroundColor = '#28a745';
+                
+                setTimeout(() => {
+                    elements.copyLinkBtn.innerHTML = originalText;
+                    elements.copyLinkBtn.style.backgroundColor = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                showFeedback('复制失败，请手动复制链接', 'error');
+                
+                // 选中文本框内容供用户手动复制
+                elements.studentLinkInput.select();
+            });
+        }
+        
+        // 验证口令
+        function verifyPassword() {
+            const inputPassword = elements.passwordInput.value.trim();
+            
+            if (inputPassword === state.todayPassword) {
+                // 口令正确，隐藏模态框，开始学生模式
+                hidePasswordModal();
+                startStudentMode();
+            } else {
+                // 口令错误
+                alert('口令错误！请联系老师获取正确的今日口令。');
+                elements.passwordInput.value = '';
+                elements.passwordInput.focus();
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
